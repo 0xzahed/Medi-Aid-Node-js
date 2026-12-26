@@ -2,6 +2,10 @@ const express = require('express');
 const path = require('path');
 const app = express();
 const mongoose = require('mongoose');
+const fs = require('fs');
+
+const envFile = path.join(__dirname, '../.env');
+if (fs.existsSync(envFile)) process.loadEnvFile(envFile);
 
 const port = 7000;
 
@@ -47,8 +51,12 @@ app.get('/service', (req, res) => {
   res.sendFile(path.join(__dirname, 'src/service.html'));
 });
 async function main() {
+  if (!process.env.DATABASE_URL) {
+    console.log('Set DATABASE_URL in .env, see .env.example');
+    return;
+  }
 try {
-  await mongoose.connect('mongodb+srv://zahed24:12345@cluster0.q8dlmtg.mongodb.net/mediaid?retryWrites=true&w=majority&appName=Cluster0');
+  await mongoose.connect(process.env.DATABASE_URL);
   console.log("Databse Connected")
   app.listen(port, () => {
     console.log(`Server running at http://localhost:${port}`);
